@@ -6,50 +6,71 @@ A Python-based batch fermentation simulator for chemical engineering, process mo
 
 The goal of this project is to build a fermentation simulator that models microbial growth and product formation in a batch bioreactor. As the project develops, the simulator will incorporate more realistic biological and engineering phenomena while serving as a tool to strengthen my Python programming and chemical engineering modeling skills.
 
-## Current Status
+## Current Features
 
-This project is being developed in multiple versions, with each version focusing on improving both the simulator and my understanding of Python and fermentation modeling.
+- Batch fermentation with Monod growth kinetics, a Rosso temperature model, and Euler integration.
+- Biomass, sugar, and ethanol histories, plus dissolved, headspace, and escaped CO₂.
+- Fermentation and gas-loss plots.
+- Yeast and feedstock data, unit conversions, and recipe calculations from ingredient amounts, target OG, or target ABV.
+- A desktop window for recipe calculation and simulation.
 
-### Version 1
+## Planned Features
 
-- Procedural Python implementation.
-- Monod growth kinetics.
-- Euler numerical integration.
-- Biomass, glucose, ethanol, and carbon dioxide prediction.
-- Fermentation profile visualization.
-- Component mass balance.
-
-### Version 2
-
-- Object-oriented redesign.
-- Rosso cardinal temperature model.
-- Yeast strain database.
-- Improved project structure and code organization.
-- Input validation.
-- Modular simulation workflow.
-
-## Planned Version 3
-
-- ABV, specific gravity (SG), and Brix calculations.
-- Feedstock database with sugar composition.
-- Target batch calculator (volume, feedstock, and target ABV).
-- CO₂ production and fermenter weight calculations.
-- Unit conversion tools.
+- Fermenter weight estimates.
 - Process flow diagram.
 - Fermentation heat generation model.
 - Improved biological realism through growth-phase modeling.
 
+## Run the Simulator
 
-## How to Use
+On Windows, double-click **Launch Simulator.cmd**. On Linux, open **Launch Simulator.sh** as a program. In VS Code, select **Run Simulator**. The app opens its own window and works offline after setup.
 
-1. Clone or download this repository.
-2. Install the required Python packages:
-   - NumPy
-   - Matplotlib
-3. Open `main.py`.
-4. Edit the simulation parameters.
-5. Run the program.
-6. The simulator will display the fermentation profile and print a simulation summary, including a component mass balance.
+Choose **Ingredients**, **Target OG**, or **Target ABV**, enter your batch volume, then click **Calculate Recipe** or **Run Simulation**. The ingredient quantities, estimated ABV, and simulation charts appear beside the setup form.
+
+### One-time setup
+
+The desktop window uses Python with Tkinter. Install the simulation dependencies with the following commands from the project folder. If you already have working Python, NumPy, and Matplotlib, you can use the launcher immediately.
+
+**Windows**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**Linux**
+
+Install Tkinter and Python's virtual environment support through your distribution. On Debian or Ubuntu, the packages are `python3-tk` and `python3-venv`. Then run:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+chmod +x "Launch Simulator.sh"
+```
+
+If your Linux file manager opens shell scripts as text, choose **Run as Program** or run `sh "Launch Simulator.sh"` from the project folder. Both launchers use the project virtual environment if present.
+
+### Command-line access
+
+Run these commands from the repository root.
+
+```text
+python -m fermentation_simulator.main calculate --volume-l 5 --honey-g 1300 --sugar-g 100
+python -m fermentation_simulator.main calculate --volume-l 5 --target-abv 10
+python -m fermentation_simulator.main simulate --volume-l 5 --target-og 1.080
+```
+
+Both commands accept the same recipe inputs. `--volume-l` is the starting batch volume after mixing. For a target, honey is the default sugar source. Use `--honey-g 0` for a plain-sugar recipe, or specify one ingredient amount to calculate the other. Set `--feedstock` to select a honey preset and `--honey-sugar-percent` to use a known sugar percentage. Run either command with `--help` for all options.
+
+Recipes estimate gravity from a sugar solution at 20 °C. Estimated ABV uses an assumed final gravity of 1.000 by default. Set `--final-gravity` to use a different assumption. The simulation predicts ethanol over time from the recipe's sugar content.
+
+Add `--no-plot` to print simulation results without opening charts. To see the built-in example, run `python -m fermentation_simulator.main` without arguments.
+
+The local browser interface is also available via `python -m fermentation_simulator.gui`.
+
+For scripts and other interfaces, use `calculate_recipe()` from `fermentation_simulator.process.target` and pass the returned recipe to `run_recipe()` from `fermentation_simulator.process.workflow`.
+
+Run the regression checks with `python -m unittest discover -s tests`.
 
 ## Current Assumptions
 
@@ -62,5 +83,4 @@ This project is being developed in multiple versions, with each version focusing
 
 - Uses simplified fermentation kinetics.
 - Uses proxy yeast parameters.
-- Simulation parameters must be edited directly in the source code.
-- Does not account for pH, dissolved gases, nutrient limitations, contamination, maintenance metabolism, or changing reactor conditions.
+- The model omits pH, nutrient limitations, contamination, maintenance metabolism, and changing reactor conditions.

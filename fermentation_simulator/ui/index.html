@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fermentation Simulator</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Fermentation Simulator</h1>
+      <button type="button" class="quiet" id="quit">Quit</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="panel setup" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Batch setup</h2>
+      <form id="batch" novalidate>
+        <fieldset id="inputs" disabled>
+          <fieldset class="starting-point">
+            <legend>Start with</legend>
+            <div class="choices">
+              <label><input type="radio" name="mode" value="ingredients" checked><span>Ingredients</span></label>
+              <label><input type="radio" name="mode" value="og"><span>Target OG</span></label>
+              <label><input type="radio" name="mode" value="abv"><span>Target ABV</span></label>
+            </div>
+          </fieldset>
+          <label>Starting batch volume (L)
+            <input id="volume" type="number" value="5" min="0.001" step="any" required>
+          </label>
+          <div id="ingredients" class="pair">
+            <label>Honey (g)
+              <input id="honey" type="number" value="1300" min="0" step="any">
+            </label>
+            <label>Added sugar (g)
+              <input id="sugar" type="number" value="100" min="0" step="any">
+            </label>
+          </div>
+          <div id="targets" hidden>
+            <div id="og-field">
+              <label>Target original gravity
+                <input id="og" type="number" value="1.080" min="1" step="any" required>
+              </label>
+            </div>
+            <div id="abv-field">
+              <label>Target alcohol (% ABV)
+                <input id="abv" type="number" value="10" min="0" step="any" required>
+              </label>
+            </div>
+            <label>Use for the target
+              <select id="source">
+                <option value="honey">Honey only</option>
+                <option value="sugar">Plain sugar only</option>
+                <option value="fixed-honey">Set honey amount, calculate added sugar</option>
+                <option value="fixed-sugar">Set added sugar, calculate honey</option>
+              </select>
+            </label>
+            <div id="fixed-honey-field" hidden>
+              <label>Honey to use (g)
+                <input id="fixed-honey" type="number" min="0" step="any" required>
+              </label>
+            </div>
+            <div id="fixed-sugar-field" hidden>
+              <label>Added sugar to use (g)
+                <input id="fixed-sugar" type="number" min="0" step="any" required>
+              </label>
+            </div>
+          </div>
+          <div id="honey-settings" class="pair honey-settings">
+            <label>Honey preset
+              <select id="feedstock"></select>
+            </label>
+            <label>Sugar in honey (%)
+              <input id="honey-percent" type="number" min="0.01" max="100" step="any" required>
+            </label>
+          </div>
+          <label>Assumed final gravity for ABV
+            <input id="final-gravity" type="number" min="0.001" step="any" required>
+          </label>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" id="calculate" value="calculate" disabled>Calculate Recipe</button>
+          <button type="submit" id="simulate" value="simulate" class="primary" disabled>Run Simulation</button>
+        </div>
+        <p class="error" id="error" role="alert" hidden></p>
+        <fieldset id="simulation-options" disabled>
+          <details id="settings">
+            <summary>Simulation settings</summary>
+            <div class="pair">
+              <label>Temperature (°C)<input id="temperature" type="number" step="any" placeholder="15"></label>
+              <label>Duration (h)<input id="duration" type="number" min="0.001" step="any" placeholder="144"></label>
+              <label>Fermenter capacity (L)<input id="capacity" type="number" min="0.001" step="any" placeholder="Automatic"></label>
+              <label>Starting yeast (g)<input id="biomass" type="number" min="0" step="any" placeholder="5"></label>
+            </div>
+          </details>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="results" aria-label="Results">
+      <section class="panel" aria-labelledby="recipe-heading">
+        <div class="section-heading">
+          <h2 id="recipe-heading">Recipe</h2>
+          <p class="status" id="status" role="status">Loading…</p>
+        </div>
+        <dl class="metrics recipe-metrics" id="recipe">
+          <div><dt>Honey</dt><dd id="out-honey">—</dd></div>
+          <div><dt>Added sugar</dt><dd id="out-sugar">—</dd></div>
+          <div><dt>Water to add</dt><dd id="out-water">—</dd></div>
+          <div><dt>Original gravity</dt><dd id="out-og">—</dd></div>
+          <div><dt>Total sugar</dt><dd id="out-total">—</dd></div>
+          <div><dt>Estimated ABV</dt><dd id="out-abv">—</dd></div>
+        </dl>
+        <p class="note" id="assumptions" hidden></p>
+      </section>
+      <section class="panel" aria-labelledby="simulation-heading">
+        <h2 id="simulation-heading">Simulation</h2>
+        <p class="empty" id="empty-simulation">Run a simulation to see the predicted fermentation and gas loss.</p>
+        <div id="simulation-result" hidden>
+          <dl class="metrics simulation-metrics">
+            <div><dt>Time simulated</dt><dd id="out-time"></dd></div>
+            <div><dt>Residual sugar</dt><dd id="out-residual"></dd></div>
+            <div><dt>Final ethanol</dt><dd id="out-ethanol"></dd></div>
+            <div><dt>Escaped CO₂</dt><dd id="out-co2"></dd></div>
+          </dl>
+          <div class="charts">
+            <img id="fermentation-chart" alt="Chart of biomass, sugar, and ethanol concentrations over time">
+            <img id="gas-chart" alt="Chart of cumulative total gas and CO₂ escaped over time">
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <main id="closed" class="workspace" hidden>
+    <section class="panel"><h2>Simulator closed</h2><p>You can close this tab.</p></section>
+  </main>
+</body>
+</html>

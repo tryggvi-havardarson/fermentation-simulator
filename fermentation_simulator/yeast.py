@@ -1,4 +1,4 @@
-from v3.database import databases
+from fermentation_simulator.database import databases
 
 yeast_database = databases.yeast_database
 
