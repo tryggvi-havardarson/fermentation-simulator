@@ -3,12 +3,12 @@
 
 yeast_database = {
     "yeast_proxy": {
-        "Ks": 0.18,  # g/L glucose
-        "Y_xs": 0.097,  # g dry biomass / g glucose
+        "Ks": 30,  # g/L glucose
+        "Y_xs": 0.15,  # g dry biomass / g glucose
         "T_min": 3.08,  # °C
         "T_opt": 30.03,  # °C
         "T_max": 41.21,  # °C
-        "mu_opt": 0.368,  # h^-1
+        "mu_opt": 0.2,  # h^-1
     }
 }
 

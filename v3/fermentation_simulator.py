@@ -1,4 +1,5 @@
 import numpy as np
+
 from v3 import kinetics, plotting, utils
 from v3.batch import Batch
 from v3.co2.co2_model import CarbonDioxideModel
@@ -33,7 +34,7 @@ class FermentationSimulator:
         self.sugar_mass = batch.sugar_mass
         self.simulation_time = simulation_time
 
-        self.dt = 3.6e-3
+        self.dt = 1/3.6e2
         self.fermentation_time = 0
 
         self.mu_max = None

@@ -31,14 +31,7 @@ def target_volume(target_abv, target_volume, brix_honey):
     target_water_mass = target_tot_mass - target_honey_mass
     target_water_volume = target_water_mass / water_density_20C
 
-    print(f"Target honey mass is: {target_honey_mass}g")
-    print(f"Target water volume is: {target_water_volume}g")
+    return target_honey_mass, target_water_volume
 
-print("Rowse, 4.5:")
-target_volume(4.5, 4.5, 80.08)
-print("euroshopper 4.5:")
-target_volume(4.5,4.5,81)
-print("euroshopper 5.0:")
-target_volume(5,3.5,81)
 
 

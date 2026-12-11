@@ -1,8 +1,11 @@
-import numpy as np
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+
 from v3 import utils
 from v3.batch import Batch
 from v3.co2 import henrys_law
 from v3.database.databases import chemicals
+from v3.plotting import draw_escaped_mass_graph
 from v3.reactor import Reactor
 
 R = 0.08206
@@ -16,7 +19,7 @@ class CarbonDioxideModel:
         self.reactor = reactor
         self.batch = batch
 
-        self.dt = 3.6e-3
+        self.dt = 1/3.6e2
 
         self.y_co2 = 0
         self.co2_liquid_molarity = 0
@@ -38,7 +41,8 @@ class CarbonDioxideModel:
 
         self.co2_liquid_molarity_history = []
         self.y_co2_history = []
-        self.cumulative_escaped_mass_history = []
+        self.cumulative_total_escaped_mass_history = []
+        self.cumulative_co2_escaped_mass_history = []
         self.kLa_history = []
 
     def update_sugar_concentration(self, new_value) -> None:
@@ -65,7 +69,7 @@ class CarbonDioxideModel:
         )
 
     def update_kLa(
-        self, Rg, K=0.5, b1=1.8, b2=2.5, alpha=0.5, beta=-0.4, gamma=0.3
+        self, Rg, K=50, b1=1.8, b2=2.5, alpha=0.5, beta=-0.4, gamma=0.3
     ) -> None:
 
         self.kLa = (
@@ -76,19 +80,6 @@ class CarbonDioxideModel:
         )
 
     def update_co2_transfer_rate(self) -> None:
-
-        print(
-            "kLa =",
-            self.kLa,
-            "V =",
-            self.batch.liquid_volume,
-            "Caq =",
-            self.co2_liquid_molarity,
-            "kH =",
-            self.henrys_constant,
-            "yco2 =",
-            self.y_co2,
-        )
 
         self.co2_transfer_rate = (
             self.kLa
@@ -148,8 +139,7 @@ class CarbonDioxideModel:
             self.ethanol_mass_fraction,
         )
 
-    # ákveða hvernig ég vill hafa heildar massatap og/eða co2 massa tap
-    def update_escaped_mass_transfer(self) -> None:
+    def update_total_escaped_mass_transfer(self) -> None:
 
         M_air = (chemicals["oxygen"]["molar_mass"] * 0.21) + (
             chemicals["nitrogen"]["molar_mass"] * 0.79
@@ -162,12 +152,26 @@ class CarbonDioxideModel:
 
         mass_transfer_value *= self.dt
 
-        if self.cumulative_escaped_mass_history:
-            mass_transfer_value += self.cumulative_escaped_mass_history[-1]
+        if self.cumulative_total_escaped_mass_history:
+            mass_transfer_value += self.cumulative_total_escaped_mass_history[-1]
 
-        self.cumulative_escaped_mass_history.append(mass_transfer_value)
+        self.cumulative_total_escaped_mass_history.append(mass_transfer_value)
 
-    # sýnist ok en þarf að fara betur yfir
+    def update_escaped_co2_mass_transfer(self) -> None:
+
+        M_co2 = chemicals["carbon_dioxide"]["molar_mass"]
+
+        mass_transfer_value = self.co2_transfer_rate * (
+            M_co2 * self.y_co2
+        )
+
+        mass_transfer_value *= self.dt
+
+        if self.cumulative_co2_escaped_mass_history:
+            mass_transfer_value += self.cumulative_co2_escaped_mass_history[-1]
+
+        self.cumulative_co2_escaped_mass_history.append(mass_transfer_value)
+
     def update_values(self, new_ethanol_value, new_sugar_value) -> None:
 
         self.update_co2_production_rate(new_ethanol_value)
@@ -180,16 +184,13 @@ class CarbonDioxideModel:
         self.update_co2_transfer_rate()
         self.update_yco2()
         self.update_co2_liquid_molarity()
-        self.update_escaped_mass_transfer()
+        self.update_total_escaped_mass_transfer()
+        self.update_escaped_co2_mass_transfer()
 
-    # ógeðslegt plott, þarf að gera betra sem sýnir réttar upplýsingar, líklega best að hafa method sem returnar listum líka
-    def plot_co2(self):
-        import matplotlib.pyplot as plt
+    def plot_co2(self)->tuple[Figure, Axes]:
 
-        time = np.arange(len(self.cumulative_escaped_mass_history)) * self.dt
-
-        plt.plot(time, self.cumulative_escaped_mass_history)
-        plt.xlabel("Time [h]")
-        plt.ylabel("Mass escaped [g]")
-        plt.title("total mass escaped")
-        plt.show()
+        draw_escaped_mass_graph(
+            self.dt,
+            self.cumulative_total_escaped_mass_history,
+            self.cumulative_co2_escaped_mass_history
+            )
